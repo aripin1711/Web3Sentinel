@@ -1,0 +1,87 @@
+# Anomaly Detection Rules for Web3Sentinel
+
+version: "1.0"
+
+rules:
+  - id: high_value_transfer
+    name: "High Value Transfer"
+    description: "Detects transfers above a configurable ETH threshold"
+    enabled: true
+    severity: high
+    conditions:
+      metric: tx_value_eth
+      operator: gt
+      threshold: 100.0
+    action: alert
+
+  - id: flash_loan_detected
+    name: "Flash Loan Detection"
+    description: "Flags flash loan transactions for further analysis"
+    enabled: true
+    severity: critical
+    conditions:
+      tx_type: flash_loan
+    action: alert
+
+  - id: unlimited_approval
+    name: "Unlimited Token Approval"
+    description: "Detects unlimited token approvals (max uint256)"
+    enabled: true
+    severity: high
+    conditions:
+      tx_type: approval
+      risk_flag: unlimited_approval
+    action: alert
+
+  - id: rapid_trading
+    name: "Rapid Trading Pattern"
+    description: "Detects rapid buy/sell patterns indicative of bot activity"
+    enabled: true
+    severity: medium
+    conditions:
+      metric: tx_count_per_minute
+      operator: gt
+      threshold: 10
+    action: alert
+
+  - id: dust_transfer
+    name: "Dust Transfer"
+    description: "Detects tiny transfers often used for address poisoning"
+    enabled: true
+    severity: low
+    conditions:
+      metric: tx_value_eth
+      operator: lt
+      threshold: 0.001
+      additional: value_gt_zero
+    action: log
+
+  - id: high_gas_usage
+    name: "Abnormal Gas Usage"
+    description: "Flags transactions with unusually high gas consumption"
+    enabled: true
+    severity: medium
+    conditions:
+      metric: gas_used
+      operator: gt
+      threshold: 500000
+    action: alert
+
+  - id: reverted_transaction
+    name: "Reverted Transaction"
+    description: "Monitors reverted transactions for potential attacks"
+    enabled: true
+    severity: low
+    conditions:
+      status: 0
+    action: log
+
+  - id: sandwich_attack_pattern
+    name: "Sandwich Attack Pattern"
+    description: "Detects potential sandwich attacks via frontrun/backrun"
+    enabled: true
+    severity: critical
+    conditions:
+      pattern: sandwich
+      time_window_seconds: 30
+    action: alert

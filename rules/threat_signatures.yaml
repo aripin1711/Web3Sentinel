@@ -1,0 +1,80 @@
+# Threat Signatures for Web3Sentinel
+
+version: "1.0"
+
+signatures:
+  - id: reentrancy_attack
+    name: "Reentrancy Attack"
+    description: "Classic reentrancy exploit pattern"
+    function_selectors:
+      - "0x6a761202"
+      - "0xc0e3b86d"
+    detection_logic: "Multiple calls to same function before state update"
+    severity: critical
+    estimated_loss_range: "$1K - $100M+"
+
+  - id: flash_loan_oracle_manipulation
+    name: "Flash Loan Oracle Manipulation"
+    description: "Flash loan used to manipulate price oracle"
+    function_selectors:
+      - "0x156e29f6"
+      - "0x5cffe9de"
+    detection_logic: "Flash loan + swap + borrow in same block"
+    severity: critical
+    estimated_loss_range: "$10K - $50M+"
+
+  - id: approval_sweeper
+    name: "Approval Sweeper"
+    description: "Malicious contract requesting unlimited approval"
+    function_selectors:
+      - "0x095ea7b3"
+    detection_logic: "approve(spender, 2^256-1) to unknown contract"
+    severity: high
+    estimated_loss_range: "$100 - $10M+"
+
+  - id: sandwich_bot
+    name: "Sandwich Bot"
+    description: "Automated MEV sandwich attack on DEX swaps"
+    function_selectors:
+      - "0x38ed1739"
+      - "0x7ff36ab5"
+      - "0x18cbafe5"
+    detection_logic: "Frontrun swap before victim, backrun after"
+    severity: high
+    estimated_loss_range: "$1 - $100K per attack"
+
+  - id: rug_pull_mechanism
+    name: "Rug Pull Mechanism"
+    description: "Token contract with hidden rug pull functions"
+    function_selectors:
+      - "0x8da5cb5b"  # owner()
+      - "0x715018a6"  # renounceOwnership()
+    detection_logic: "Owner can mint unlimited tokens or pause trading"
+    severity: critical
+    estimated_loss_range: "$10K - $50M+"
+
+  - id: honeypot_token
+    name: "Honeypot Token"
+    description: "Token that allows buying but prevents selling"
+    detection_logic: "Sell function reverts or has excessive fees"
+    severity: high
+    estimated_loss_range: "$100 - $1M+"
+
+  - id: phishing_approval
+    name: "Phishing via Approval"
+    description: "Phishing site tricking users into signing approvals"
+    function_selectors:
+      - "0x095ea7b3"
+    detection_logic: "Approval to address seen in phishing campaigns"
+    severity: high
+    estimated_loss_range: "$100 - $500K per victim"
+
+  - id: bridge_exploit
+    name: "Bridge Exploit"
+    description: "Exploitation of cross-chain bridge vulnerabilities"
+    function_selectors:
+      - "0x3593564c"
+      - "0x8271aa0a"
+    detection_logic: "Unusual bridge transaction patterns or amounts"
+    severity: critical
+    estimated_loss_range: "$1M - $500M+"
